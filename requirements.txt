@@ -1,0 +1,11 @@
+# Core data stack
+pandas>=2.2,<3
+numpy>=2.0,<3
+matplotlib>=3.9,<4
+seaborn>=0.13,<0.14
+
+# Notebooks
+jupyter
+nbconvert
+nbformat
+ipykernel
