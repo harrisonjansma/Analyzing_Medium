@@ -114,13 +114,12 @@ WORDS = [
 
 
 def _text(rng, n, lo, hi, sep=" "):
-    """Generate n random phrases of lo..hi tokens."""
-    out = []
-    for _ in range(n):
-        k = int(rng.integers(lo, hi + 1))
-        words = rng.choice(WORDS, size=k)
-        out.append(sep.join(words))
-    return out
+    """Generate n random phrases of lo..hi tokens (vectorized word sampling)."""
+    if n == 0:
+        return []
+    k = rng.integers(lo, hi + 1, size=n)
+    words = rng.choice(WORDS, size=(n, hi))
+    return [sep.join(w[:kk]) for w, kk in zip(words.tolist(), k.tolist())]
 
 
 def _date_components(rng, n, start_iso, end_iso):
@@ -184,11 +183,12 @@ def _authors(rng, n_stories, base=None, names=None):
 
 
 def _urls(rng, handles, n):
-    slugs = _text(rng, n, 3, 6, sep="-")
-    tokens = []
-    alphabet = "0123456789abcdefghijklmnopqrstuvwxyz"
-    for _ in range(n):
-        tokens.append("".join(rng.choice(list(alphabet), size=12)))
+    k = rng.integers(3, 7, size=n)  # 3..6 slug words
+    words = rng.choice(WORDS, size=(n, 6))
+    slugs = ['-'.join(w[:kk]) for w, kk in zip(words.tolist(), k.tolist())]
+    alphabet = np.array(list("0123456789abcdefghijklmnopqrstuvwxyz"))
+    tok_idx = rng.integers(0, len(alphabet), size=(n, 12))
+    tokens = [''.join(r.tolist()) for r in alphabet[tok_idx]]
     urls = [f"https://medium.com/{h}/{s}-{t}" for h, s, t in zip(handles, slugs, tokens)]
     author_urls = [f"https://medium.com/{h}" for h in handles]
     # add tracking query strings to roughly half, like the original scrapes
@@ -270,7 +270,7 @@ def write_sample(output_dir: str, seed: int, n_stories: int, n_ds: int) -> None:
     print(f"[sample-data] generating {n_stories:,} unique stories "
           f"(~{round(n_stories * 1.16):,} raw tag-rows) across {len(TAGS)} tags ...")
     raw, story_tags = build_corpus(
-        rng, n=n_stories, start="2017-08-01", end="2018-08-01", q99_target=2200
+        rng, n=n_stories, start="2026-01-01", end="2027-01-01", q99_target=2200
     )
 
     # 1) TAG_SCRAPES/<tag>.csv  -------------------------------------------------
@@ -292,11 +292,11 @@ def write_sample(output_dir: str, seed: int, n_stories: int, n_ds: int) -> None:
 
     # 3) DS_Clean.csv (data-science-only corpus for the Leaderboard notebook) ---
     rng2 = np.random.default_rng(seed + 1)
-    n_ds_extra = max(int(n_ds * 0.45), 1)  # bump mass into Jul/Aug/Sep 2018
+    n_ds_extra = max(int(n_ds * 0.45), 1)  # bump mass into Jul/Aug/Sep 2026
     n_ds_base = n_ds - n_ds_extra
 
-    base = _date_components(rng2, n_ds_base, "2017-10-01", "2018-07-01")
-    extra = _date_components(rng2, n_ds_extra, "2018-07-01", "2018-10-01")
+    base = _date_components(rng2, n_ds_base, "2026-01-01", "2026-07-01")
+    extra = _date_components(rng2, n_ds_extra, "2026-07-01", "2026-10-01")
     y = np.concatenate([base[0], extra[0]])
     m = np.concatenate([base[1], extra[1]])
     d = np.concatenate([base[2], extra[2]])
@@ -325,7 +325,7 @@ def write_sample(output_dir: str, seed: int, n_stories: int, n_ds: int) -> None:
     })
     ds.to_csv(os.path.join(output_dir, "DS_Clean.csv"))
     print(f"  [3/3] wrote DS_Clean.csv ({len(ds):,} data-science stories, "
-          f"Oct-2017 to Sep-2018)")
+          f"Jan-2026 to Sep-2026)")
 
     # quick sanity report
     claps_num = clean.Claps.str.replace(r"[Kk]$", "", regex=True).astype(float)
