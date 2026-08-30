@@ -1,0 +1,10 @@
+# Generated sample data (create it with generate_sample_data.py)
+TAG_SCRAPES/
+Medium_Clean.csv
+DS_Clean.csv
+
+# Environments / caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

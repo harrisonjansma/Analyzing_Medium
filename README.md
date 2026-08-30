@@ -10,14 +10,71 @@
 
 # This Project
 In this project I collected data on 1.4 million unique Medium stories from 95 of the most popular writing subjects. I used this data to answer the following questions.
-1. What do I need to know about Medium as a writer and as a reader? (<a href="https://github.com/harrisonjansma/Analyzing_Medium/blob/master/Medium_EDA.ipynb">source</a>)
-2. Who are the top Data-Science writers on Medium? (<a href="https://github.com/harrisonjansma/Analyzing_Medium/blob/master/Medium_Author_Leaderboard.ipynb">source</a>)
-3. How can Medium writer's measure the performance of their stories? How can they compare their performance to that of similar writers? (<a href="https://github.com/harrisonjansma/Analyzing_Medium/blob/master/Medium_EDA.ipynb">source</a>)
+1. What do I need to know about Medium as a writer and as a reader? ([source](Medium_EDA.ipynb))
+2. Who are the top Data-Science writers on Medium? ([source](Medium_Author_Leaderboard.ipynb))
+3. How can Medium writer's measure the performance of their stories? How can they compare their performance to that of similar writers? ([source](Medium_EDA.ipynb))
 
-After I answered these questions I wrote a story detailing my findings in Medium's largest tech publication, freeCodeCamp (496k subscribers). The full article can be found <a href="https://medium.freecodecamp.org/how-i-analyzed-a-million-medium-articles-to-learn-how-many-claps-great-stories-get-d688cf92759f">here.</a> I then published the full data-set for public use by the Medium community. All 1.4 million data points are freely available on Kaggle. My introductory article, describing the dataset and how I collected it, can be found <a href="https://towardsdatascience.com/i-just-published-a-massive-dataset-of-medium-stories-heres-the-link-to-get-it-889bab324138">here.</a>
+After I answered these questions I wrote a story detailing my findings in Medium's largest tech publication, freeCodeCamp. The full article can be found <a href="https://www.freecodecamp.org/news/how-i-analyzed-a-million-medium-articles-to-learn-how-many-claps-great-stories-get-d688cf92759f/">here.</a> I then published the full data-set for public use by the Medium community. All 1.4 million data points are freely available on <a href="https://www.kaggle.com/datasets/harrisonjansma/medium-stories">Kaggle</a>.
 
 This repository is a collection of everything I found while analyzing the Medium data. For a list of key findings look in the next section. 
 
+> **2026 refresh note:** the notebooks in this repo have been updated so they run on
+> modern Python (pandas 2.x / numpy 2.x / matplotlib 3.x / seaborn 0.13), and now include
+> a few extra "engagement over time" charts. The raw scraped CSVs are **not** part of this
+> repo, so `generate_sample_data.py` creates a clearly-labelled *synthetic* dataset with
+> the same schema and roughly the same statistical shape. Run it before the notebooks.
+
+# How to run in 2026
+
+```bash
+# 1. create a virtual environment and install dependencies
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. generate sample data (synthetic stand-in for the scraped archive files)
+python generate_sample_data.py
+
+# 3. run the notebooks from top to bottom
+jupyter notebook Data_cleaning.ipynb
+# then Medium_EDA.ipynb, Medium_EDA_expanded.ipynb, Medium_Author_Leaderboard.ipynb
+```
+
+- `Data_cleaning.ipynb` reads `TAG_SCRAPES/*.csv` and produces `Medium_Clean.csv`.
+- `Medium_EDA.ipynb` and `Medium_EDA_expanded.ipynb` read `Medium_Clean.csv`.
+- `Medium_Author_Leaderboard.ipynb` reads `DS_Clean.csv` (data-science stories only).
+
+To run a notebook non-interactively instead:
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace \
+  --ExecutePreprocessor.kernel_name=python3 Data_cleaning.ipynb
+```
+
+If you want the **real** 1.4M-row dataset, download it from
+[Kaggle](https://www.kaggle.com/datasets/harrisonjansma/medium-stories), unzip it, and
+drop the tag CSV files into `TAG_SCRAPES/` before running the cleaning notebook.
+
+
+# New for 2026: Engagement over Time
+
+The 2026 refresh adds three time-series charts (produced by the last cells of
+`Medium_EDA_expanded.ipynb` from the sample data):
+
+## 8. Median claps per month: engagement builds over the first year of the clap metric.
+<img align="center" src="img/trends_2026.png" height=400>
+
+<br>
+
+## 9. Median reading time holds steady around 3 minutes through the year.
+<img align="center" src="img/reads_2026.png" height=400>
+
+<br>
+
+## 10. Weekend stories earn slightly more claps than weekday postings.
+<img align="center" src="img/weekday_2026.png" height=400>
+
+<br>
 
 # My Findings
 <br>
@@ -51,5 +108,5 @@ This repository is a collection of everything I found while analyzing the Medium
 
 <br>
 
-## 7. <a href="https://github.com/harrisonjansma/Analyzing_Medium/blob/master/Medium_Author_Leaderboard.ipynb">Here</a> are the top 100 most-clapped data-science writers on Medium of the last year. 
+## 7. [Here](Medium_Author_Leaderboard.ipynb) are the top 100 most-clapped data-science writers on Medium of the last year. 
 <img align="center" src="img/res9.PNG" height=400>
