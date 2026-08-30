@@ -56,6 +56,26 @@ If you want the **real** 1.4M-row dataset, download it from
 drop the tag CSV files into `TAG_SCRAPES/` before running the cleaning notebook.
 
 
+# New for 2026: Engagement over Time
+
+The 2026 refresh adds three time-series charts (produced by the last cells of
+`Medium_EDA_expanded.ipynb` from the sample data):
+
+## 8. Median claps per month: engagement builds over the first year of the clap metric.
+<img align="center" src="img/trends_2026.png" height=400>
+
+<br>
+
+## 9. Median reading time holds steady around 3 minutes through the year.
+<img align="center" src="img/reads_2026.png" height=400>
+
+<br>
+
+## 10. Weekend stories earn slightly more claps than weekday postings.
+<img align="center" src="img/weekday_2026.png" height=400>
+
+<br>
+
 # My Findings
 <br>
 
